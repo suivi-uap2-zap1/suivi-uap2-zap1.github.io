@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Suivi horaire UAP2 - ZAP1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f1f5f9;color:#0f172a}
+header{background:#0f172a;color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0;font-weight:800}
+header a{color:#fff;background:#2563eb;text-decoration:none;font-weight:700;font-size:13px;padding:8px 12px;border-radius:10px;white-space:nowrap}
+main{padding:10px;max-width:760px;margin:0 auto}
+section{background:#fff;border:1px solid #cbd5e1;border-radius:14px;margin:0 0 12px;overflow:hidden}
+section>h2{margin:0;font-size:15px;font-weight:800;background:#334155;color:#fff;padding:10px 12px}
+.body{padding:10px 12px}
+.row{display:flex;gap:6px;align-items:center;margin:0 0 8px}
+input[type=text],input[type=password],input[type=date],input[type=number],select{font:inherit;font-size:15px;padding:9px 10px;border:2px solid #94a3b8;border-radius:10px;background:#fff;color:#0f172a;min-width:0}
+input[type=text]{flex:1 1 0}
+input:focus,select:focus{outline:none;border-color:#2563eb}
+button{font:inherit;font-weight:700;font-size:14px;border:0;border-radius:10px;padding:9px 12px;background:#334155;color:#fff;cursor:pointer}
+button.ok{background:#15803d}button.del{background:#b91c1c;padding:9px 11px}button.ghost{background:#e2e8f0;color:#0f172a}
+button.sq{padding:9px 10px;min-width:38px}
+.hint{font-size:12px;color:#475569;margin:2px 0 8px;line-height:1.35}
+.tag{font-size:11px;font-weight:700;background:#e2e8f0;border-radius:6px;padding:3px 6px;color:#334155;white-space:nowrap}
+label.l{display:block;font-size:12px;font-weight:700;color:#475569;margin:6px 0 3px}
+input[type=range]{width:100%}
+.val{font-weight:800;color:#2563eb}
+.mach{border:1px solid #e2e8f0;border-radius:12px;padding:8px;margin:0 0 8px;background:#f8fafc}
+.dgrid{width:100%;border-collapse:collapse;font-size:13px}
+.dgrid th{background:#0f172a;color:#fff;padding:5px 3px;font-size:12px}
+.dgrid td{border:1px solid #cbd5e1;padding:0}
+.dgrid td.h{background:#e2e8f0;text-align:center;font-weight:800;width:34px}
+.dgrid input{width:100%;border:0;border-radius:0;padding:8px 2px;text-align:center;font-size:14px;font-weight:700;background:#fff}
+.dgrid input.ok{color:#15803d}.dgrid input.ko{color:#b91c1c}.dgrid input.ar{text-align:left;padding-left:5px;font-size:12px;min-width:90px}
+.scroll{overflow-x:auto}
+#gate{position:fixed;inset:0;background:#0f172a;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px}
+#gate .box{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:380px}
+#gate h2{margin:0 0 6px;font-size:18px}#gate p{margin:0 0 12px;font-size:13px;color:#475569;line-height:1.4}
+#gate input{width:100%;margin-bottom:10px}#gate button{width:100%}
+#gate .err{color:#b91c1c;font-weight:700;font-size:13px;min-height:18px;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#15803d;color:#fff;font-weight:700;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="gate"><div class="box">
+  <h2 id="g-title">Admin</h2><p id="g-msg">Chargement...</p>
+  <div id="g-form" style="display:none"><input type="password" id="g-pin" placeholder="Code admin" autocomplete="off" maxlength="64"><button class="ok" id="g-go">Entrer</button></div>
+  <div class="err" id="g-err"></div>
+</div></div>
+<header><h1>Admin · Suivi UAP2 - ZAP1</h1><a href="./">← Retour au suivi</a></header>
+<main>
+
+<section id="s-sup"><h2>Superviseurs</h2><div class="body">
+  <div id="sup-list"></div>
+  <div class="row"><input type="text" id="sup-new" placeholder="Nouveau superviseur..." maxlength="40"><button class="ok" id="sup-add">Ajouter</button></div>
+  <div class="hint">Modifier un nom puis taper ailleurs, ou appuyer sur ✓. Les changements sont envoyés à tous les téléphones.</div>
+</div></section>
+
+<section id="s-mach"><h2>Machines</h2><div class="body">
+  <div id="mach-list"></div>
+  <label class="l">Ajouter une machine</label>
+  <div class="row"><input type="text" id="mach-new" placeholder="Nom (ex: CPL-6)" maxlength="30">
+    <select id="mach-ko"><option value="1">1 col. KO</option><option value="2" selected>2 col. KO</option><option value="3">3 col. KO</option></select>
+    <button class="ok" id="mach-add">Ajouter</button></div>
+  <div class="hint">Le nombre de colonnes KO d'une machine ne se change pas après création.</div>
+</div></section>
+
+<section id="s-tab"><h2>Taille du tableau</h2><div class="body">
+  <label class="l">Zoom du tableau : <span class="val" id="zoom-v"></span></label>
+  <input type="range" id="zoom" min="60" max="160" step="5">
+  <label class="l">Largeur de la colonne Arrêt : <span class="val" id="arret-v"></span></label>
+  <input type="range" id="arret" min="80" max="240" step="10">
+  <div class="row" style="margin-top:8px"><button class="ghost" id="tab-reset">Remettre par défaut</button></div>
+  <div class="hint">Cela change l'affichage de la page. L'image du rapport garde sa taille.</div>
+</div></section>
+
+<section id="s-data"><h2>Modifier les chiffres et les noms</h2><div class="body">
+  <div class="row"><input type="date" id="d-date" style="flex:1 1 0"><select id="d-shift"><option>Matin</option><option>Soir</option><option>Nuit</option></select></div>
+  <div class="row"><select id="d-mach" style="flex:1 1 0"></select></div>
+  <div class="row"><input type="text" id="d-name" maxlength="40" placeholder="Nom (bande bleue) de cette machine..."></div>
+  <div class="row"><select id="d-sup" style="flex:1 1 0"></select></div>
+  <div class="hint" id="d-info"></div>
+  <div class="scroll"><table class="dgrid" id="d-grid"></table></div>
+  <div class="row" style="margin-top:10px"><button class="ok" id="d-save" style="flex:1">Enregistrer ces chiffres</button></div>
+</div></section>
+
+<section><h2>Sauvegarde des réglages</h2><div class="body">
+  <div class="hint">Les réglages et les chiffres sont gardés sur le serveur : tous les téléphones voient la même chose. Le code ci-dessous sert seulement de copie de secours.</div>
+  <div class="row"><button class="ghost" id="exp">Copier le code</button><button class="ghost" id="imp">Coller un code</button></div>
+  <div class="row"><button class="del" id="reset-all" style="flex:1">Tout remettre comme au départ</button></div>
+</div></section>
+</main>
+<div id="toast"></div>
+
+<script>
+(function(){
+var DEF_SUP=['Anoir lotfi','Anoir mhaidi','Ammari','Fatima zohra'];
+var DEF_MACH=[{id:'cpl5',name:'CPL-5',koCols:2},{id:'cpl4',name:'CPL-4',koCols:2},{id:'km1000',name:'KM-1000',koCols:2},{id:'e800',name:'E-800',koCols:1},{id:'ref4',name:'REFLECTEUR-4',koCols:3},{id:'ref5',name:'REFLECTEUR-5',koCols:3},{id:'rrc1',name:'AMC-1',koCols:1}];
+var PREFIX='uap2_zap1_tracking_';
+function $(i){return document.getElementById(i)}
+function load(){var s=null;try{s=JSON.parse(localStorage.getItem('suivi_settings')||'null')}catch(e){}s=s||{};
+  if(!Array.isArray(s.supervisors))s.supervisors=DEF_SUP.slice();
+  if(!Array.isArray(s.machines)||!s.machines.length)s.machines=DEF_MACH.map(function(m){return Object.assign({},m)});
+  if(!s.zoom)s.zoom=1; if(!s.arretW)s.arretW=120; return s}
+var S=load();
+var SB_URL='https://hiqfwfixvlsoryfxtitf.supabase.co',SB_KEY='sb_publishable_lOOtIN4Fm_iNHp1lcF1qxw_eq5a0CPo';
+function sb(path,opt){opt=opt||{};return fetch(SB_URL+'/rest/v1/'+path,{method:opt.method||'GET',headers:Object.assign({apikey:SB_KEY,'Content-Type':'application/json'},opt.headers||{}),body:opt.body!==undefined?JSON.stringify(opt.body):undefined}).then(function(r){if(!r.ok)throw new Error('sb '+r.status);return r.text()}).then(function(t){return t?JSON.parse(t):null})}
+function rpc(fn,args){return sb('rpc/'+fn,{method:'POST',body:args||{}})}
+var PIN='';try{PIN=sessionStorage.getItem('suivi_admin_pin')||''}catch(e){}
+function save(msg){try{localStorage.setItem('suivi_settings',JSON.stringify(S))}catch(e){}
+  rpc('suivi_save_settings',{pin:PIN,new_data:S}).then(function(ok){toast(ok?((msg||'Enregistré')+' · tous les téléphones'):'Code admin refusé')},function(){toast('Pas de réseau : gardé sur ce téléphone seulement')})}
+function toast(m){var t=$('toast');t.textContent=m;t.className='show';clearTimeout(toast._t);toast._t=setTimeout(function(){t.className=''},1800)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* ---- Superviseurs ---- */
+function renderSup(){var h='';S.supervisors.forEach(function(n,i){
+  h+='<div class="row"><input type="text" data-i="'+i+'" value="'+esc(n)+'" maxlength="40"><button class="ok sq" data-ok="'+i+'">✓</button><button class="del sq" data-del="'+i+'">✕</button></div>'});
+  $('sup-list').innerHTML=h||'<div class="hint">Aucun superviseur.</div>'}
+$('sup-list').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.del!==undefined){var i=+b.dataset.del;if(confirm('Supprimer "'+S.supervisors[i]+'" de la liste ?')){S.supervisors.splice(i,1);save('Supprimé');renderSup()}}
+  if(b.dataset.ok!==undefined){var i2=+b.dataset.ok,v=b.parentNode.querySelector('input').value.trim();if(v){S.supervisors[i2]=v;save('Enregistré');renderSup()}}});
+$('sup-list').addEventListener('change',function(e){var i=e.target.dataset.i;if(i===undefined)return;var v=e.target.value.trim();if(v){S.supervisors[+i]=v;save('Enregistré')}});
+$('sup-add').onclick=function(){var v=$('sup-new').value.trim();if(!v)return;if(S.supervisors.indexOf(v)>=0){toast('Déjà dans la liste');return}S.supervisors.push(v);$('sup-new').value='';save('Ajouté');renderSup()};
+
+/* ---- Machines ---- */
+function nameKey(id){return 'suivi_name_'+id}
+function renderMach(){var h='';S.machines.forEach(function(m,i){
+  h+='<div class="mach"><div class="row"><input type="text" data-mn="'+i+'" value="'+esc(m.name)+'" maxlength="30" style="font-weight:800">'
+   +'<span class="tag">'+m.koCols+' KO</span>'
+   +'<button class="ghost sq" data-up="'+i+'">↑</button><button class="ghost sq" data-dn="'+i+'">↓</button><button class="del sq" data-md="'+i+'">✕</button></div>'
+   +'</div>'});
+  $('mach-list').innerHTML=h; fillDataMach()}
+$('mach-list').addEventListener('change',function(e){var t=e.target;
+  if(t.dataset.mn!==undefined){var v=t.value.trim();if(v){S.machines[+t.dataset.mn].name=v;save('Enregistré');fillDataMach()}else renderMach()}
+});
+$('mach-list').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+  if(d.up!==undefined&&+d.up>0){var i=+d.up;var x=S.machines.splice(i,1)[0];S.machines.splice(i-1,0,x);save('Ordre changé');renderMach()}
+  if(d.dn!==undefined&&+d.dn<S.machines.length-1){var j=+d.dn;var y=S.machines.splice(j,1)[0];S.machines.splice(j+1,0,y);save('Ordre changé');renderMach()}
+  if(d.md!==undefined){if(S.machines.length<2){toast('Il faut au moins une machine');return}var k=+d.md;
+    if(confirm('Retirer la machine "'+S.machines[k].name+'" de la page ? Ses chiffres déjà saisis restent gardés mais ne s\'affichent plus.')){S.machines.splice(k,1);save('Machine retirée');renderMach()}}});
+$('mach-add').onclick=function(){var v=$('mach-new').value.trim();if(!v)return;
+  var id='m'+Date.now().toString(36);S.machines.push({id:id,name:v,koCols:+$('mach-ko').value});$('mach-new').value='';save('Machine ajoutée');renderMach()};
+
+/* ---- Tableau ---- */
+function renderTab(){$('zoom').value=Math.round(S.zoom*100);$('zoom-v').textContent=Math.round(S.zoom*100)+'%';$('arret').value=S.arretW;$('arret-v').textContent=S.arretW+' px'}
+$('zoom').oninput=function(){S.zoom=this.value/100;$('zoom-v').textContent=this.value+'%'};
+$('zoom').onchange=function(){save('Zoom enregistré')};
+$('arret').oninput=function(){S.arretW=+this.value;$('arret-v').textContent=this.value+' px'};
+$('arret').onchange=function(){save('Largeur enregistrée')};
+$('tab-reset').onclick=function(){S.zoom=1;S.arretW=120;save('Remis par défaut');renderTab()};
+
+/* ---- Données ---- */
+function fillDataMach(){var sel=$('d-mach'),cur=sel.value;sel.innerHTML=S.machines.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>'}).join('');
+  if(cur&&S.machines.some(function(m){return m.id===cur}))sel.value=cur;renderGrid()}
+function dkey(){return PREFIX+$('d-date').value+'__'+$('d-shift').value}
+var DATA=null,GEN=0;
+function getSrvDay(k){return sb('suivi_days?key=eq.'+encodeURIComponent(k)+'&select=payload').then(function(r){return r&&r[0]?r[0].payload:null})}
+function renderGrid(){var gen=++GEN,id=$('d-mach').value,m=S.machines.filter(function(x){return x.id===id})[0];
+  if(!m||!$('d-date').value){$('d-grid').innerHTML='';return}
+  var raw=null;try{raw=JSON.parse(localStorage.getItem(dkey())||'null')}catch(e){}
+  $('d-info').textContent='Chargement...';
+  getSrvDay(dkey()).then(function(s){return {s:s,ok:true}},function(){return {s:null,ok:false}}).then(function(res){
+    if(gen!==GEN)return;var best=raw;if(res.s&&(!raw||String(res.s.updatedAt||'')>String(raw.updatedAt||'')))best=res.s;buildGrid(best,m,id,res.ok)})}
+function buildGrid(raw,m,id,online){
+  DATA=raw&&Array.isArray(raw.rows)?raw:{date:$('d-date').value,shift:$('d-shift').value,rows:[]};
+  $('d-info').textContent=(online?'':'Pas de réseau : ')+(raw?'Fiche trouvée. Les cases sont modifiables.':'Pas de fiche pour cette date et cette équipe : en enregistrant, elle sera créée.');
+  $('d-name').value=(DATA.names&&DATA.names[id])||'';
+  $('d-sup').innerHTML='<option value="">-- Superviseur --</option>'+S.supervisors.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join('');
+  $('d-sup').value=DATA.supervisor||'';
+  var head='<tr><th>H</th><th></th><th>OK</th>';for(var k=0;k<m.koCols;k++)head+='<th>KO'+(m.koCols>1?(k+1):'')+'</th>';head+='<th>Arrêt</th></tr>';
+  var body='';for(var r=0;r<16;r++){var c=(DATA.rows[r]||{})[id]||{ok:'',ko:[],arret:''};
+    body+='<tr><td class="h">'+(r%2===0?(r/2+1):'')+'</td><td class="h" style="width:22px;font-size:11px">'+(r%2?'D':'G')+'</td>'
+     +'<td><input class="ok" type="number" min="0" inputmode="numeric" data-r="'+r+'" data-t="ok" value="'+esc(c.ok||'')+'"></td>';
+    for(var k2=0;k2<m.koCols;k2++)body+='<td><input class="ko" type="number" min="0" inputmode="numeric" data-r="'+r+'" data-t="ko" data-k="'+k2+'" value="'+esc((c.ko&&c.ko[k2])||'')+'"></td>';
+    body+='<td><input class="ar" type="text" data-r="'+r+'" data-t="arret" value="'+esc(c.arret||'')+'"></td></tr>'}
+  $('d-grid').innerHTML=head+body}
+$('d-save').onclick=function(){var id=$('d-mach').value,m=S.machines.filter(function(x){return x.id===id})[0];if(!m||!DATA)return;
+  var key=dkey(),rows=DATA.rows;while(rows.length<16)rows.push({});
+  $('d-grid').querySelectorAll('input').forEach(function(inp){var r=+inp.dataset.r;rows[r]=rows[r]||{};var c=rows[r][id]=rows[r][id]||{ok:'',ko:[],arret:''};
+    if(inp.dataset.t==='ok')c.ok=inp.value;else if(inp.dataset.t==='arret')c.arret=inp.value;else{c.ko=c.ko||[];c.ko[+inp.dataset.k]=inp.value}});
+  var p=JSON.parse(JSON.stringify(DATA));p.date=$('d-date').value;p.shift=$('d-shift').value;
+  p.names=Object.assign({},p.names||{});p.names[id]=$('d-name').value;p.supervisor=$('d-sup').value;
+  getSrvDay(key).catch(function(){return null}).then(function(srv){
+    if(srv){if(Array.isArray(srv.rows)){for(var r=0;r<16;r++){p.rows[r]=p.rows[r]||{};var sr=srv.rows[r]||{};Object.keys(sr).forEach(function(k){if(k!==id)p.rows[r][k]=sr[k]})}}
+      p.names=Object.assign({},srv.names||{},{});p.names[id]=$('d-name').value}
+    var tOk=0,tKo=0;p.rows.forEach(function(row){Object.keys(row||{}).forEach(function(k){var c=row[k];tOk+=+c.ok||0;(c.ko||[]).forEach(function(v){tKo+=+v||0})})});
+    p.totalOk=String(tOk);p.totalKo=String(tKo);p.quality=(tOk+tKo?Math.round(tOk/(tOk+tKo)*100):100)+'%';p.updatedAt=new Date().toISOString();
+    return rpc('suivi_admin_save_day',{pin:PIN,k:key,p:p}).then(function(r){return r===true},function(){return false}).then(function(ok){
+      try{localStorage.setItem(key,JSON.stringify(p));if(ok)localStorage.removeItem('suivi_dirty_'+key);else localStorage.setItem('suivi_dirty_'+key,'1')}catch(e){}
+      try{if(p.names[id])localStorage.setItem('suivi_name_'+id,p.names[id]);else localStorage.removeItem('suivi_name_'+id);localStorage.setItem('suivi_supervisor',p.supervisor||'')}catch(e){}
+      toast(ok?'Chiffres enregistrés · tous les téléphones':'Pas de réseau : gardé sur ce téléphone, envoyé plus tard');renderGrid()})})};
+['d-date','d-shift','d-mach'].forEach(function(i){$(i).onchange=renderGrid});
+
+/* ---- Sauvegarde ---- */
+$('exp').onclick=function(){var c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  (navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(function(){toast('Code copié')},function(){prompt('Copier ce code :',c)})};
+$('imp').onclick=function(){var c=prompt('Coller le code ici :');if(!c)return;try{var o=JSON.parse(decodeURIComponent(escape(atob(c.trim()))));if(!Array.isArray(o.machines)||!Array.isArray(o.supervisors))throw 0;S=o;save('Réglages importés');init()}catch(e){toast('Code invalide')}};
+$('reset-all').onclick=function(){if(confirm('Remettre superviseurs, machines et tableau comme au départ ? Les chiffres saisis ne sont pas touchés.')){localStorage.removeItem('suivi_settings');S=load();save('Remis comme au départ');init()}};
+
+function init(){renderSup();renderMach();renderTab();
+  if(!$('d-date').value){var d=new Date();$('d-date').value=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+  fillDataMach()}
+
+/* ---- Accès : code admin vérifié par le serveur ---- */
+function gate(title,msg,form,btn,onGo){$('g-title').textContent=title;$('g-msg').textContent=msg;$('g-form').style.display=form?'block':'none';$('g-err').textContent='';$('g-go').textContent=btn||'Entrer';$('g-pin').value='';$('gate').style.display='flex';$('g-go').onclick=onGo}
+function unlock(){$('gate').style.display='none';
+  sb('suivi_settings?id=eq.1&select=data').then(function(r){var d=r&&r[0]&&r[0].data;
+    if(d&&Array.isArray(d.machines)&&d.machines.length){S=d;if(!Array.isArray(S.supervisors))S.supervisors=DEF_SUP.slice();if(!S.zoom)S.zoom=1;if(!S.arretW)S.arretW=120;try{localStorage.setItem('suivi_settings',JSON.stringify(S))}catch(e){}}
+    else{save('Réglages publiés')}
+    init()},function(){toast('Pas de réseau : réglages de ce téléphone');init()})}
+function boot(){var G=$('gate');
+  function ask(){$('g-title').textContent='Admin';$('g-msg').textContent='Entrer le code admin.';$('g-form').style.display='block';$('g-err').textContent='';$('g-go').textContent='Entrer';$('g-pin').value='';G.style.display='flex';
+    $('g-go').onclick=function(){var p=$('g-pin').value;if(!p)return;rpc('suivi_check_pin',{pin:p}).then(function(ok){if(ok){PIN=p;try{sessionStorage.setItem('suivi_admin_pin',p)}catch(e){}unlock()}else $('g-err').textContent='Code incorrect'},function(){$('g-err').textContent='Pas de connexion au serveur'})}}
+  function setup(){$('g-title').textContent='Créer le code admin';$('g-msg').textContent='Premier lancement : choisir un code (8 caractères ou plus).';$('g-form').style.display='block';$('g-err').textContent='';$('g-go').textContent='Créer';$('g-pin').value='';G.style.display='flex';
+    $('g-go').onclick=function(){var p=$('g-pin').value;if(p.length<8){$('g-err').textContent='8 caractères minimum';return}rpc('suivi_set_pin',{new_pin:p}).then(function(ok){if(ok){PIN=p;try{sessionStorage.setItem('suivi_admin_pin',p)}catch(e){}unlock()}else{$('g-err').textContent='Un code existe déjà';ask()}},function(){$('g-err').textContent='Pas de connexion au serveur'})}}
+  rpc('suivi_pin_is_set',{}).then(function(isSet){
+    if(!isSet){setup();return}
+    if(PIN){rpc('suivi_check_pin',{pin:PIN}).then(function(ok){if(ok)unlock();else{PIN='';ask()}},ask)}else ask()
+  },function(){$('g-title').textContent='Pas de connexion';$('g-msg').textContent='Impossible de joindre le serveur. Vérifier internet puis réessayer.';$('g-form').style.display='none';$('g-err').innerHTML='<button class="ok" onclick="location.reload()" style="width:100%">Réessayer</button>'})}
+boot();
+})();
+</script>
+</body>
+</html>
