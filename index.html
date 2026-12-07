@@ -464,6 +464,24 @@
             if (css.length) { const el = document.createElement('style'); el.id = 'suivi-settings-css'; el.textContent = css.join('\n'); document.head.appendChild(el); }
         })();
 
+
+        /* ---- Annonce (admin) : bandeau en haut de la page ---- */
+        window.SUIVI_NOTICE = {};
+        (function applyAnnouncement() {
+            let st = null; try { st = JSON.parse(localStorage.getItem('suivi_settings') || 'null'); } catch (e) {}
+            window.SUIVI_NOTICE = { ann: (st && st.ann) || null, mnt: (st && st.mnt) || null };
+            const a = window.SUIVI_NOTICE.ann;
+            if (!a || !a.text) return;
+            const run = () => {
+                const hd = document.querySelector('header'); if (!hd || document.getElementById('site-ann')) return;
+                const cols = { blue: '#1d4ed8', green: '#15803d', orange: '#c2410c', red: '#b91c1c' };
+                const d = document.createElement('div'); d.id = 'site-ann'; d.textContent = a.text;
+                d.style.cssText = 'background:' + (cols[a.col] || cols.blue) + ';color:#fff;font-weight:700;font-size:14px;text-align:center;padding:9px 14px;white-space:pre-wrap';
+                hd.parentNode.insertBefore(d, hd.nextSibling);
+            };
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+        })();
+
         const TOTAL_HOURS = 16; // 8 hours x (G, D) = 16 rows
         const STORAGE_PREFIX = 'uap2_zap1_tracking_';
 
@@ -1424,6 +1442,8 @@
                 const mKo = koT.match(/([\d.,]+)/);
                 const mQo = perf.match(/Qualité OK:\s*([\d.,]+)\s*%/), mQk = perf.match(/Qualité KO:\s*([\d.,]+)\s*%/);
                 const f = x => '*' + x + '*';
+                const tpl = (function () { try { const st = JSON.parse(localStorage.getItem('suivi_settings') || 'null'); return st && typeof st.shareMsg === 'string' && st.shareMsg.trim() ? st.shareMsg : null; } catch (e) { return null; } })();
+                if (tpl) return tpl.replace(/\{machine\}/g, f(cur)).replace(/\{ok\}/g, f(mOk ? mOk[1] : '-')).replace(/\{qok\}/g, f(mQo ? mQo[1] + '%' : '-')).replace(/\{ko\}/g, f(mKo ? mKo[1] : '-')).replace(/\{qko\}/g, f(mQk ? mQk[1] + '%' : '-'));
                 return 'Salam, voici le rapport de fin de shift:\n\n–     Machine: ' + f(cur) + '\n\n- Pièces OK : ' + f(mOk ? mOk[1] : '-') + '\n- qualité OK:  ' + f(mQo ? mQo[1] + '%' : '-') + '\n\n- Pièces KO : ' + f(mKo ? mKo[1] : '-') + '\n- qualité KO: ' + f(mQk ? mQk[1] + '%' : '-');
             } catch (e) { return 'Salam, voici le rapport'; }
         }
@@ -1675,21 +1695,50 @@
                 const w = casaWall(new Date()), win = shiftWindow(d, sh);
                 return w < win[0] ? 'future' : (w >= win[1] ? 'past' : 'live');
             }
-            const AUTH_CODES = ['1111', '2222'];
+            const AUTH_CODES = ['1111', '2222']; // secours seulement (serveur injoignable ou fonction absente)
+            const SB_LOGIN = 'https://hiqfwfixvlsoryfxtitf.supabase.co/rest/v1/rpc/suivi_check_login';
+            const SB_LOGIN_KEY = 'sb_publishable_lOOtIN4Fm_iNHp1lcF1qxw_eq5a0CPo';
+            // true / false = reponse du serveur ; 'fallback' = fonction absente (404) ; null = pas de reseau
+            async function serverCheck(code) {
+                try {
+                    const r = await fetch(SB_LOGIN, { method: 'POST', headers: { apikey: SB_LOGIN_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ code_in: code }) });
+                    if (r.status === 404) return 'fallback';
+                    if (!r.ok) return null;
+                    return (await r.json()) === true;
+                } catch (e) { return null; }
+            }
+            async function codeValid(code) {
+                const v = await serverCheck(code);
+                if (v === true || v === false) return v;
+                if (v === 'fallback') return AUTH_CODES.indexOf(code) >= 0;
+                let last = ''; try { last = localStorage.getItem('suivi_auth_code') || ''; } catch (e) {}
+                return !!last && last === code;
+            }
             window.suiviAuthed = function () { try { return localStorage.getItem('suivi_auth') === '1'; } catch (e) { return false; } };
-            window.suiviLoginToggle = function () {
+            window.suiviRecheckAuth = async function () {
+                if (!window.suiviAuthed()) return;
+                let c = ''; try { c = localStorage.getItem('suivi_auth_code') || ''; } catch (e) {}
+                if (!c) return;
+                const v = await serverCheck(c);
+                if (v === false) { try { localStorage.removeItem('suivi_auth'); localStorage.removeItem('suivi_auth_code'); } catch (e) {} try { showToast('Code changé : reconnectez-vous', 'info'); } catch (e) {} try { applyLock(); } catch (e) {} }
+            };
+            window.suiviLoginToggle = async function () {
                 if (window.suiviAuthed()) {
-                    try { localStorage.removeItem('suivi_auth'); } catch (e) {}
+                    try { localStorage.removeItem('suivi_auth'); localStorage.removeItem('suivi_auth_code'); } catch (e) {}
                     try { showToast('Déconnecté : lecture seule', 'info'); } catch (e) {}
                 } else {
-                    const c = prompt('Code de connexion :');
-                    if (c === null) return;
-                    if (AUTH_CODES.indexOf(String(c).trim()) < 0) { try { showToast('Code incorrect', 'error'); } catch (e) { alert('Code incorrect'); } return; }
-                    try { localStorage.setItem('suivi_auth', '1'); } catch (e) {}
+                    const c0 = prompt('Code de connexion :');
+                    if (c0 === null) return;
+                    const c = String(c0).trim();
+                    if (!(await codeValid(c))) { try { showToast('Code incorrect', 'error'); } catch (e) { alert('Code incorrect'); } return; }
+                    try { localStorage.setItem('suivi_auth', '1'); localStorage.setItem('suivi_auth_code', c); } catch (e) {}
                     try { showToast('Connecté : modification autorisée', 'success'); } catch (e) {}
                 }
                 applyLock();
             };
+            setTimeout(() => { window.suiviRecheckAuth(); }, 2500);
+            setInterval(() => { window.suiviRecheckAuth(); }, 60000);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) window.suiviRecheckAuth(); });
             window.sheetIsLocked = function () { return !window.suiviAuthed() || status(currentDate, currentShift) !== 'live'; };
             // accepted by the server: from 2 min before start to 90 s after the end
             window.suiviPushAllowed = function (key) {
@@ -1746,6 +1795,7 @@
   function chk(){
     fetch('app-latest.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
       var o=document.getElementById('mnt-overlay'); if(!o) return;
+      var SM=(window.SUIVI_NOTICE&&window.SUIVI_NOTICE.mnt)||null; if(SM&&SM.on){d=Object.assign({},d||{},{maintenance:true,maintenance_ar:SM.ar||(d&&d.maintenance_ar),maintenance_fr:SM.fr||(d&&d.maintenance_fr)});}
       if(d && d.maintenance===true){
         document.getElementById('mnt-ar').textContent=d.maintenance_ar||AR;
         document.getElementById('mnt-fr').textContent=d.maintenance_fr||FR;
@@ -1757,4 +1807,4 @@
 })();
 </script>
 </body>
-</html>
+                                                                                                                       </html>
