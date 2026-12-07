@@ -140,9 +140,10 @@ textarea.ta{font:inherit;font-size:15px;padding:10px;border:1.5px solid #cbd5e1;
   <textarea class="ta" id="mn-fr" rows="3" maxlength="300"></textarea>
   <div class="row"><button class="ok" id="mn-save" style="flex:1">Enregistrer les messages</button></div>
   <div class="sep"></div>
-  <label class="l">2 · ANNONCE (affichée en haut du site et de l'application)</label>
+  <label class="l">2 · ANNONCE (carte au centre du site et de l'application)</label>
   <textarea class="ta" id="an-text" rows="4" maxlength="300" placeholder="Écrire le message à envoyer..."></textarea>
-  <div class="row"><span class="tag">Couleur</span><select id="an-col" style="flex:1 1 0"><option value="blue">Bleu (info)</option><option value="green">Vert</option><option value="orange">Orange (attention)</option><option value="red">Rouge (urgent)</option></select></div>
+  <div class="row"><span class="tag">Couleur</span><select id="an-col" style="flex:1 1 0"><option value="blue">Bleu (info)</option><option value="green">Vert (succès)</option><option value="orange">Orange (attention)</option><option value="red">Rouge (urgent)</option></select></div>
+  <div class="row"><span class="tag">Durée</span><select id="an-dur" style="flex:1 1 0"><option value="0">Sans limite (jusqu'à retrait)</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 heure</option><option value="180">3 heures</option><option value="360">6 heures</option><option value="720">12 heures</option><option value="1440">1 jour</option><option value="4320">3 jours</option><option value="10080">7 jours</option></select></div>
   <label class="l">Aperçu</label>
   <div id="an-prev" class="aprev"></div>
   <div class="row"><button class="ok" id="an-send" style="flex:1">Envoyer l'annonce</button><button class="del" id="an-del">Retirer</button></div>
@@ -282,16 +283,17 @@ $('sh-save').onclick=function(){var v=$('sh-text').value;if(!v.trim()){toast('Me
 $('sh-reset').onclick=function(){if(confirm('Remettre le message par défaut ?')){delete S.shareMsg;save('Message remis par défaut');renderShare()}};
 function renderNotice(){var m=S.mnt||{},n=S.ann||{};
   $('mn-on').checked=!!m.on;$('mn-ar').value=m.ar||'';$('mn-fr').value=m.fr||'';mnState();
-  $('an-text').value=n.text||'';$('an-col').value=n.col||'blue';anPrev();
-  $('an-state').textContent=n.text?'Annonce affichée actuellement.':'Aucune annonce affichée.'}
+  $('an-text').value=n.text||'';$('an-col').value=n.col||'blue';$('an-dur').value=String(n.dur||0);anPrev();annState(n)}
 function mnState(){var s=$('mn-state'),on=$('mn-on').checked;s.className='state '+(on?'on':'off');s.textContent=on?'ACTIVÉE : les utilisateurs voient l\u2019écran de maintenance':'Désactivée'}
-function anPrev(){var p=$('an-prev'),v=$('an-text').value.trim();p.style.display=v?'block':'none';p.className='aprev '+$('an-col').value;p.textContent=v}
+var AI={blue:'<img src="https://suivi-uap2-zap1.github.io/2-ann_info.png" style="max-width:100%;max-height:120px;">',orange:'<img src="https://suivi-uap2-zap1.github.io/3-ann_attention.png" style="max-width:100%;max-height:120px;">',green:'<svg viewBox="0 0 24 24" width="44" height="44"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M6.5 12.5l3.8 3.8 7.2-7.6" fill="none" stroke="#15803d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',red:'<img src="https://suivi-uap2-zap1.github.io/4-ann_urgent.png" style="max-width:100%;max-height:120px;">'};
+function anPrev(){var p=$('an-prev'),v=$('an-text').value.trim();p.style.display=v?'block':'none';p.className='';p.style.cssText='position:relative;background:'+({blue:'#1d4ed8',orange:'#c2410c',red:'#b91c1c',green:'#15803d'}[$('an-col').value]||'#1d4ed8')+';border-radius:12px;padding:22px 16px 16px;text-align:center';p.innerHTML='';var x=document.createElement('div');x.textContent='\u2715';x.style.cssText='position:absolute;top:6px;right:12px;color:#fff';var i=document.createElement('div');i.innerHTML=AI[$('an-col').value]||AI.blue;var t=document.createElement('div');t.textContent=v;t.style.cssText='font-weight:600;font-size:15px;margin-top:8px;white-space:pre-wrap;color:#fff';p.appendChild(x);p.appendChild(i);p.appendChild(t)}
+function annState(n){var e=$('an-state');if(!n||!n.text){e.textContent='Aucune annonce affichée.';return}if(n.exp&&Date.now()>n.exp){e.textContent='Annonce expirée (plus affichée).';return}e.textContent='Annonce affichée actuellement'+(n.exp?' jusqu\u2019à '+new Date(n.exp).toLocaleString('fr-FR'):' (sans limite)')+'.'}
 $('an-text').oninput=anPrev;$('an-col').onchange=anPrev;
 $('mn-on').onchange=function(){var want=this.checked;if(want&&!confirm('Activer la maintenance ? Le site et l\u2019application seront bloqués avec le message.')){this.checked=false;return}
   S.mnt=S.mnt||{};S.mnt.on=want;mnState();save(want?'Maintenance activée':'Maintenance désactivée')};
 $('mn-save').onclick=function(){S.mnt=S.mnt||{};S.mnt.ar=$('mn-ar').value.trim();S.mnt.fr=$('mn-fr').value.trim();S.mnt.on=$('mn-on').checked;save('Messages enregistrés')};
-$('an-send').onclick=function(){var v=$('an-text').value.trim();if(!v){toast('Écrire un message');return}S.ann={text:v,col:$('an-col').value,ts:Date.now()};$('an-state').textContent='Annonce affichée actuellement.';save('Annonce envoyée')};
-$('an-del').onclick=function(){delete S.ann;$('an-text').value='';anPrev();$('an-state').textContent='Aucune annonce affichée.';save('Annonce retirée')};
+$('an-send').onclick=function(){var v=$('an-text').value.trim();if(!v){toast('Écrire un message');return}var du=+$('an-dur').value||0,now=Date.now();S.ann={text:v,col:$('an-col').value,ts:now,dur:du};if(du)S.ann.exp=now+du*60000;annState(S.ann);save('Annonce envoyée')};
+$('an-del').onclick=function(){delete S.ann;$('an-text').value='';anPrev();annState(null);save('Annonce retirée')};
 function init(){renderNotice();renderShare();renderSup();renderMach();loadCodes();
   if(!$('d-date').value){var d=new Date();$('d-date').value=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
   fillDataMach()}
