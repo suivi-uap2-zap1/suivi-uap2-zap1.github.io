@@ -41,6 +41,42 @@ input[type=range]{width:100%}
 #gate .err{color:#b91c1c;font-weight:700;font-size:13px;min-height:18px;margin-top:8px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#15803d;color:#fff;font-weight:700;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
+
+/* ---- Style Réglages (layout 8) ---- */
+body{background:#f2f2f7}
+header{background:#f2f2f7;color:#0f172a;box-shadow:none;border-bottom:1px solid #e5e7eb;padding:12px 14px;position:sticky;top:0}
+header h1{display:none}
+header a{display:none}
+#navback{display:none;color:#2563eb;font-weight:700;font-size:16px;cursor:pointer;border:0;background:none;padding:6px 4px;box-shadow:none}
+#navtitle{font-weight:800;font-size:17px;flex:1;text-align:center;margin-right:60px}
+#bigtitle{font-size:32px;font-weight:900;padding:6px 18px 4px}
+.grp{background:#fff;margin:12px 14px;border-radius:14px;overflow:hidden}
+.lr{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid #e5e7eb;text-decoration:none;color:#0f172a;cursor:pointer}
+.lr:last-child{border-bottom:0}
+.lr i{width:30px;height:30px;border-radius:8px;display:block;flex:none}
+.lr b{flex:1;font-weight:600;font-size:16px}
+.lr span{color:#94a3b8;font-size:15px}
+section{border:0;border-radius:14px;margin:12px 14px;box-shadow:none;display:none}
+section>h2{display:none}
+body.sub #home,body.sub #bigtitle{display:none}
+body.sub #navback{display:block}
+body:not(.sub) header{display:none}
+button.ok{background:#16a34a}
+.dgrid th{background:#0f172a}
+
+textarea.ta{font:inherit;font-size:15px;padding:10px;border:1.5px solid #cbd5e1;border-radius:12px;background:#f8fafc;width:100%;margin:0 0 8px;resize:vertical}
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 10px}
+.swrow b{font-size:17px}
+.tg{position:relative;width:62px;height:36px;flex:none}
+.tg input{opacity:0;width:100%;height:100%;position:absolute;margin:0;z-index:2;cursor:pointer}
+.tg i{position:absolute;inset:0;background:#cbd5e1;border-radius:18px;transition:.2s}
+.tg i::after{content:"";position:absolute;top:3px;left:3px;width:30px;height:30px;border-radius:15px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.2s}
+.tg input:checked+i{background:#dc2626}.tg input:checked+i::after{left:29px}
+.state{font-size:13px;font-weight:800;padding:6px 10px;border-radius:9px;display:inline-block;margin-bottom:6px}
+.state.on{background:#fee2e2;color:#b91c1c}.state.off{background:#dcfce7;color:#166534}
+.aprev{border-radius:12px;padding:10px 12px;color:#fff;font-weight:700;font-size:14px;margin:4px 0 10px;display:none}
+.aprev.blue{background:#1d4ed8}.aprev.green{background:#15803d}.aprev.orange{background:#c2410c}.aprev.red{background:#b91c1c}
+.sep{height:1px;background:#e5e7eb;margin:14px 0}
 </style>
 </head>
 <body>
@@ -49,8 +85,19 @@ input[type=range]{width:100%}
   <div id="g-form" style="display:none"><input type="password" id="g-pin" placeholder="Code admin" autocomplete="off" maxlength="64"><button class="ok" id="g-go">Entrer</button></div>
   <div class="err" id="g-err"></div>
 </div></div>
-<header><h1>Admin · Suivi UAP2 - ZAP1</h1><a href="./">← Retour au suivi</a></header>
+<header><button id="navback">‹ Réglages</button><div id="navtitle"></div></header>
 <main>
+<div id="bigtitle">Réglages</div>
+<div id="home">
+<div class="grp"><div class="lr" data-go="s-notice"><i style="background:#ef4444"></i><b>Annonce et maintenance</b><span id="n-notice"></span><span>›</span></div></div>
+<div class="grp"><div class="lr" data-go="s-sup"><i style="background:#8b5cf6"></i><b>Superviseurs</b><span id="n-sup"></span><span>›</span></div>
+<div class="lr" data-go="s-mach"><i style="background:#3b82f6"></i><b>Machines</b><span id="n-mach"></span><span>›</span></div></div>
+<div class="grp"><div class="lr" data-go="s-codes"><i style="background:#14b8a6"></i><b>Codes de connexion</b><span id="n-codes"></span><span>›</span></div>
+<div class="lr" data-go="s-share"><i style="background:#22c55e"></i><b>Message de partage</b><span>›</span></div>
+<div class="lr" data-go="s-data"><i style="background:#f97316"></i><b>Modifier les chiffres et les noms</b><span>›</span></div></div>
+<div class="grp"><div class="lr" data-go="s-save"><i style="background:#64748b"></i><b>Sauvegarde des réglages</b><span>›</span></div>
+<a class="lr" href="./"><i style="background:#0f172a"></i><b>Retour au suivi</b><span>›</span></a></div>
+</div>
 
 <section id="s-sup"><h2>Superviseurs</h2><div class="body">
   <div id="sup-list"></div>
@@ -67,15 +114,40 @@ input[type=range]{width:100%}
   <div class="hint">Le nombre de colonnes KO d'une machine ne se change pas après création.</div>
 </div></section>
 
-<section id="s-tab"><h2>Taille du tableau</h2><div class="body">
-  <label class="l">Zoom du tableau : <span class="val" id="zoom-v"></span></label>
-  <input type="range" id="zoom" min="60" max="160" step="5">
-  <label class="l">Largeur de la colonne Arrêt : <span class="val" id="arret-v"></span></label>
-  <input type="range" id="arret" min="80" max="240" step="10">
-  <div class="row" style="margin-top:8px"><button class="ghost" id="tab-reset">Remettre par défaut</button></div>
-  <div class="hint">Cela change l'affichage de la page. L'image du rapport garde sa taille.</div>
+<section id="s-codes"><h2>Codes de connexion</h2><div class="body">
+  <div id="codes-list"><div class="hint">Chargement...</div></div>
+  <div class="row"><input type="text" id="code-new" placeholder="Nouveau code (4 caractères ou plus)" maxlength="32" autocomplete="off"><button class="ok" id="code-add">Ajouter</button></div>
+  <div class="hint">Ces codes servent au bouton Login du site (modifier le tableau). Ils sont gardés sur le serveur et ne sont pas visibles dans la page. Au moins un code est obligatoire. Les téléphones déjà connectés sont déconnectés au prochain rafraîchissement.</div>
 </div></section>
 
+<section id="s-share"><h2>Message de partage</h2><div class="body">
+  <label class="l">Message envoyé avec l'image du tableau</label>
+  <textarea id="sh-text" rows="10" maxlength="800" style="width:100%;font:inherit;font-size:15px;padding:10px;border:1.5px solid #cbd5e1;border-radius:12px;background:#f8fafc"></textarea>
+  <div class="row" style="flex-wrap:wrap;margin-top:8px"><span class="tag" id="sh-t1">{machine}</span><span class="tag" id="sh-t2">{ok}</span><span class="tag" id="sh-t3">{qok}</span><span class="tag" id="sh-t4">{ko}</span><span class="tag" id="sh-t5">{qko}</span></div>
+  <div class="hint">Touchez une étiquette pour l'insérer. Chaque étiquette est remplacée par la valeur, en gras : {machine} nom de la machine, {ok} pièces OK, {qok} qualité OK %, {ko} pièces KO, {qko} qualité KO %.</div>
+  <label class="l">Aperçu</label>
+  <div id="sh-prev" style="white-space:pre-wrap;background:#dcfce7;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.4"></div>
+  <div class="row" style="margin-top:10px"><button class="ok" id="sh-save" style="flex:1">Enregistrer</button><button class="ghost" id="sh-reset">Message par défaut</button></div>
+  <div class="hint">Le message est envoyé seulement pendant les 20 dernières minutes du shift ou après, comme aujourd'hui.</div>
+</div></section>
+<section id="s-notice"><h2>Annonce et maintenance</h2><div class="body">
+  <label class="l">1 · MODE MAINTENANCE</label>
+  <div class="swrow"><div><b>Maintenance</b><div class="hint" style="margin:2px 0 0;background:none;padding:0">Bloque le site et l'application avec un message.</div></div><label class="tg"><input type="checkbox" id="mn-on"><i></i></label></div>
+  <div id="mn-state" class="state off">Désactivée</div>
+  <label class="l">Message en arabe (vide = message par défaut)</label>
+  <textarea class="ta" id="mn-ar" dir="rtl" rows="3" maxlength="300"></textarea>
+  <label class="l">Message en français (vide = message par défaut)</label>
+  <textarea class="ta" id="mn-fr" rows="3" maxlength="300"></textarea>
+  <div class="row"><button class="ok" id="mn-save" style="flex:1">Enregistrer les messages</button></div>
+  <div class="sep"></div>
+  <label class="l">2 · ANNONCE (affichée en haut du site et de l'application)</label>
+  <textarea class="ta" id="an-text" rows="4" maxlength="300" placeholder="Écrire le message à envoyer..."></textarea>
+  <div class="row"><span class="tag">Couleur</span><select id="an-col" style="flex:1 1 0"><option value="blue">Bleu (info)</option><option value="green">Vert</option><option value="orange">Orange (attention)</option><option value="red">Rouge (urgent)</option></select></div>
+  <label class="l">Aperçu</label>
+  <div id="an-prev" class="aprev"></div>
+  <div class="row"><button class="ok" id="an-send" style="flex:1">Envoyer l'annonce</button><button class="del" id="an-del">Retirer</button></div>
+  <div class="hint" id="an-state"></div>
+</div></section>
 <section id="s-data"><h2>Modifier les chiffres et les noms</h2><div class="body">
   <div class="row"><input type="date" id="d-date" style="flex:1 1 0"><select id="d-shift"><option>Matin</option><option>Soir</option><option>Nuit</option></select></div>
   <div class="row"><select id="d-mach" style="flex:1 1 0"></select></div>
@@ -86,7 +158,7 @@ input[type=range]{width:100%}
   <div class="row" style="margin-top:10px"><button class="ok" id="d-save" style="flex:1">Enregistrer ces chiffres</button></div>
 </div></section>
 
-<section><h2>Sauvegarde des réglages</h2><div class="body">
+<section id="s-save"><h2>Sauvegarde des réglages</h2><div class="body">
   <div class="hint">Les réglages et les chiffres sont gardés sur le serveur : tous les téléphones voient la même chose. Le code ci-dessous sert seulement de copie de secours.</div>
   <div class="row"><button class="ghost" id="exp">Copier le code</button><button class="ghost" id="imp">Coller un code</button></div>
   <div class="row"><button class="del" id="reset-all" style="flex:1">Tout remettre comme au départ</button></div>
@@ -144,12 +216,6 @@ $('mach-add').onclick=function(){var v=$('mach-new').value.trim();if(!v)return;
   var id='m'+Date.now().toString(36);S.machines.push({id:id,name:v,koCols:+$('mach-ko').value});$('mach-new').value='';save('Machine ajoutée');renderMach()};
 
 /* ---- Tableau ---- */
-function renderTab(){$('zoom').value=Math.round(S.zoom*100);$('zoom-v').textContent=Math.round(S.zoom*100)+'%';$('arret').value=S.arretW;$('arret-v').textContent=S.arretW+' px'}
-$('zoom').oninput=function(){S.zoom=this.value/100;$('zoom-v').textContent=this.value+'%'};
-$('zoom').onchange=function(){save('Zoom enregistré')};
-$('arret').oninput=function(){S.arretW=+this.value;$('arret-v').textContent=this.value+' px'};
-$('arret').onchange=function(){save('Largeur enregistrée')};
-$('tab-reset').onclick=function(){S.zoom=1;S.arretW=120;save('Remis par défaut');renderTab()};
 
 /* ---- Données ---- */
 function fillDataMach(){var sel=$('d-mach'),cur=sel.value;sel.innerHTML=S.machines.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>'}).join('');
@@ -199,7 +265,34 @@ $('exp').onclick=function(){var c=btoa(unescape(encodeURIComponent(JSON.stringif
 $('imp').onclick=function(){var c=prompt('Coller le code ici :');if(!c)return;try{var o=JSON.parse(decodeURIComponent(escape(atob(c.trim()))));if(!Array.isArray(o.machines)||!Array.isArray(o.supervisors))throw 0;S=o;save('Réglages importés');init()}catch(e){toast('Code invalide')}};
 $('reset-all').onclick=function(){if(confirm('Remettre superviseurs, machines et tableau comme au départ ? Les chiffres saisis ne sont pas touchés.')){localStorage.removeItem('suivi_settings');S=load();save('Remis comme au départ');init()}};
 
-function init(){renderSup();renderMach();renderTab();
+var CODES=null;
+function renderCodes(){var el=$('codes-list');if(CODES===null){el.innerHTML='<div class="hint">Impossible de charger les codes (SQL pas encore installé ou pas de réseau).</div>';return}
+  var h='';CODES.forEach(function(c,i){h+='<div class="row"><input type="text" value="'+esc(c)+'" data-ci="'+i+'" maxlength="32"><button class="ok sq" data-cs="'+i+'">✓</button><button class="del" data-cd="'+i+'">✕</button></div>'});el.innerHTML=h;
+  el.querySelectorAll('[data-cs]').forEach(function(b){b.onclick=function(){var i=+b.dataset.cs,v=el.querySelector('input[data-ci="'+i+'"]').value.trim();if(v.length<4){toast('4 caractères minimum');return}if(CODES.indexOf(v)>=0&&CODES[i]!==v){toast('Code déjà existant');return}var n=CODES.slice();n[i]=v;saveCodes(n,'Code modifié')}});
+  el.querySelectorAll('[data-cd]').forEach(function(b){b.onclick=function(){if(CODES.length<2){toast('Il faut au moins un code');return}if(!confirm('Supprimer ce code ?'))return;var n=CODES.slice();n.splice(+b.dataset.cd,1);saveCodes(n,'Code supprimé')}})}
+function saveCodes(n,msg){rpc('suivi_set_codes',{pin:PIN,codes:n}).then(function(ok){if(ok){CODES=n;renderCodes();toast(msg)}else toast('Refusé (code admin ou liste invalide)')},function(){toast('Pas de réseau')})}
+function loadCodes(){rpc('suivi_get_codes',{pin:PIN}).then(function(r){CODES=Array.isArray(r)?r:null;renderCodes()},function(){CODES=null;renderCodes()})}
+$('code-add').onclick=function(){var v=$('code-new').value.trim();if(CODES===null){toast('Codes non chargés');return}if(v.length<4){toast('4 caractères minimum');return}if(CODES.indexOf(v)>=0){toast('Code déjà existant');return}saveCodes(CODES.concat([v]),'Code ajouté');$('code-new').value=''};
+var SH_DEF="Salam, voici le rapport de fin de shift:\n\n\u2013     Machine: {machine}\n\n- Pi\u00e8ces OK : {ok}\n- qualit\u00e9 OK:  {qok}\n\n- Pi\u00e8ces KO : {ko}\n- qualit\u00e9 KO: {qko}";
+function shVals(t){return t.replace(/\{machine\}/g,'*CPL-4*').replace(/\{ok\}/g,'*1234*').replace(/\{qok\}/g,'*98.5%*').replace(/\{ko\}/g,'*19*').replace(/\{qko\}/g,'*1.5%*')}
+function renderShare(){var t=(typeof S.shareMsg==='string'&&S.shareMsg)?S.shareMsg:SH_DEF;$('sh-text').value=t;$('sh-prev').textContent=shVals(t)}
+$('sh-text').oninput=function(){$('sh-prev').textContent=shVals(this.value)};
+['sh-t1','sh-t2','sh-t3','sh-t4','sh-t5'].forEach(function(id){$(id).style.cursor='pointer';$(id).onclick=function(){var t=$('sh-text'),a=t.selectionStart||t.value.length,b=t.selectionEnd||a,v=this.textContent;t.value=t.value.slice(0,a)+v+t.value.slice(b);t.focus();t.selectionStart=t.selectionEnd=a+v.length;$('sh-prev').textContent=shVals(t.value)}});
+$('sh-save').onclick=function(){var v=$('sh-text').value;if(!v.trim()){toast('Message vide');return}if(v===SH_DEF)delete S.shareMsg;else S.shareMsg=v;save('Message enregistré')};
+$('sh-reset').onclick=function(){if(confirm('Remettre le message par défaut ?')){delete S.shareMsg;save('Message remis par défaut');renderShare()}};
+function renderNotice(){var m=S.mnt||{},n=S.ann||{};
+  $('mn-on').checked=!!m.on;$('mn-ar').value=m.ar||'';$('mn-fr').value=m.fr||'';mnState();
+  $('an-text').value=n.text||'';$('an-col').value=n.col||'blue';anPrev();
+  $('an-state').textContent=n.text?'Annonce affichée actuellement.':'Aucune annonce affichée.'}
+function mnState(){var s=$('mn-state'),on=$('mn-on').checked;s.className='state '+(on?'on':'off');s.textContent=on?'ACTIVÉE : les utilisateurs voient l\u2019écran de maintenance':'Désactivée'}
+function anPrev(){var p=$('an-prev'),v=$('an-text').value.trim();p.style.display=v?'block':'none';p.className='aprev '+$('an-col').value;p.textContent=v}
+$('an-text').oninput=anPrev;$('an-col').onchange=anPrev;
+$('mn-on').onchange=function(){var want=this.checked;if(want&&!confirm('Activer la maintenance ? Le site et l\u2019application seront bloqués avec le message.')){this.checked=false;return}
+  S.mnt=S.mnt||{};S.mnt.on=want;mnState();save(want?'Maintenance activée':'Maintenance désactivée')};
+$('mn-save').onclick=function(){S.mnt=S.mnt||{};S.mnt.ar=$('mn-ar').value.trim();S.mnt.fr=$('mn-fr').value.trim();S.mnt.on=$('mn-on').checked;save('Messages enregistrés')};
+$('an-send').onclick=function(){var v=$('an-text').value.trim();if(!v){toast('Écrire un message');return}S.ann={text:v,col:$('an-col').value,ts:Date.now()};$('an-state').textContent='Annonce affichée actuellement.';save('Annonce envoyée')};
+$('an-del').onclick=function(){delete S.ann;$('an-text').value='';anPrev();$('an-state').textContent='Aucune annonce affichée.';save('Annonce retirée')};
+function init(){renderNotice();renderShare();renderSup();renderMach();loadCodes();
   if(!$('d-date').value){var d=new Date();$('d-date').value=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
   fillDataMach()}
 
@@ -220,6 +313,16 @@ function boot(){var G=$('gate');
     if(PIN){rpc('suivi_check_pin',{pin:PIN}).then(function(ok){if(ok)unlock();else{PIN='';ask()}},ask)}else ask()
   },function(){$('g-title').textContent='Pas de connexion';$('g-msg').textContent='Impossible de joindre le serveur. Vérifier internet puis réessayer.';$('g-form').style.display='none';$('g-err').innerHTML='<button class="ok" onclick="location.reload()" style="width:100%">Réessayer</button>'})}
 boot();
+})();
+</script>
+<script>
+(function(){var T={'s-sup':'Superviseurs','s-mach':'Machines','s-codes':'Codes de connexion','s-share':'Message de partage','s-notice':'Annonce et maintenance','s-data':'Chiffres et noms','s-save':'Sauvegarde'};
+function go(id){document.querySelectorAll('main>section').forEach(function(s){s.style.display=s.id===id?'block':'none'});document.body.classList.add('sub');document.getElementById('navtitle').textContent=T[id];window.scrollTo(0,0)}
+function home(){document.querySelectorAll('main>section').forEach(function(s){s.style.display='none'});document.body.classList.remove('sub');window.scrollTo(0,0);cnt()}
+function cnt(){var q=function(s){return document.querySelectorAll(s).length};
+ document.getElementById('n-sup').textContent=q('#sup-list .row')||'';document.getElementById('n-mach').textContent=q('#mach-list .mach')||'';document.getElementById('n-codes').textContent=q('#codes-list .row')||''}
+document.querySelectorAll('.lr[data-go]').forEach(function(r){r.onclick=function(){go(r.dataset.go)}});
+document.getElementById('navback').onclick=home;setInterval(cnt,1500);
 })();
 </script>
 </body>
