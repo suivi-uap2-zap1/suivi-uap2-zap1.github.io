@@ -77,12 +77,26 @@ textarea.ta{font:inherit;font-size:15px;padding:10px;border:1.5px solid #cbd5e1;
 .aprev{border-radius:12px;padding:10px 12px;color:#fff;font-weight:700;font-size:14px;margin:4px 0 10px;display:none}
 .aprev.blue{background:#1d4ed8}.aprev.green{background:#15803d}.aprev.orange{background:#c2410c}.aprev.red{background:#b91c1c}
 .sep{height:1px;background:#e5e7eb;margin:14px 0}
+
+#gate{background:#0b1220;overflow:auto}
+#gate .box{background:transparent;color:#fff;text-align:center;max-width:340px;padding:12px 6px;margin:auto}
+#gate h2{color:#fff;font-size:26px;margin:0 0 6px}#gate p{color:#94a3b8;font-size:15px;margin:0 0 18px}
+#gate .dots{display:flex;gap:14px;justify-content:center;margin:0 0 22px;min-height:18px;flex-wrap:wrap}
+#gate .dots i{width:16px;height:16px;border-radius:50%;border:2px solid #64748b;transition:background .1s}
+#gate .dots i.f{background:#22c55e;border-color:#22c55e}
+#gate .pad{display:grid;grid-template-columns:repeat(3,74px);gap:12px;justify-content:center;margin:0 0 20px}
+#gate .pad button{width:74px;height:74px;border-radius:50%;background:#1e293b;border:0;color:#fff;font-size:28px;font-weight:600;padding:0;cursor:pointer}
+#gate .pad button:active{background:#334155}
+#gate .pad .sp{visibility:hidden}
+#gate input{background:#111b2e;border:1px solid #334155;color:#fff;text-align:center;font-size:16px;padding:12px;border-radius:12px;margin-bottom:12px}
+#gate #g-go{background:#22c55e;color:#052e16;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:800;width:100%}
+#gate .err{color:#fca5a5;text-align:center}
 </style>
 </head>
 <body>
 <div id="gate"><div class="box">
   <h2 id="g-title">Admin</h2><p id="g-msg">Chargement...</p>
-  <div id="g-form" style="display:none"><input type="password" id="g-pin" placeholder="Code admin" autocomplete="off" maxlength="64"><button class="ok" id="g-go">Entrer</button></div>
+  <div id="g-form" style="display:none"><div class="dots" id="g-dots"></div><div class="pad" id="g-pad"></div><input type="hidden" id="g-pin"><button class="ok" id="g-go">Entrer</button></div>
   <div class="err" id="g-err"></div>
 </div></div>
 <header><button id="navback">‹ Réglages</button><div id="navtitle"></div></header>
@@ -327,5 +341,11 @@ document.querySelectorAll('.lr[data-go]').forEach(function(r){r.onclick=function
 document.getElementById('navback').onclick=home;setInterval(cnt,1500);
 })();
 </script>
-</body>
+<script>(function(){var pin=document.getElementById('g-pin'),pad=document.getElementById('g-pad'),dots=document.getElementById('g-dots');
+function draw(){var n=pin.value.length,h='';for(var i=0;i<n;i++)h+='<i class="f"></i>';dots.innerHTML=h}
+function add(c){if(pin.value.length<64){pin.value+=c;draw()}}
+var keys=['1','2','3','4','5','6','7','8','9','','0','\u232B'];
+keys.forEach(function(k){var b=document.createElement('button');b.type='button';if(!k){b.className='sp';b.disabled=true;b.tabIndex=-1}else{b.textContent=k;b.onclick=function(){if(k==='\u232B'){pin.value=pin.value.slice(0,-1);draw()}else add(k)}}pad.appendChild(b)});
+document.addEventListener('keydown',function(e){if(document.getElementById('gate').style.display!=='flex')return;if(e.key>='0'&&e.key<='9')add(e.key);else if(e.key==='Backspace'){pin.value=pin.value.slice(0,-1);draw()}else if(e.key==='Enter')document.getElementById('g-go').click()});
+new MutationObserver(draw).observe(document.getElementById('g-form'),{attributes:true});draw()})()</script></body>
 </html>
