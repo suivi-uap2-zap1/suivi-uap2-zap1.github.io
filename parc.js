@@ -12,8 +12,7 @@
 
     var css='.stsel{width:100%;margin-top:8px;padding:8px 6px;border-radius:10px;border:2px solid #cbd5e1;font-weight:700;font-size:12px;font-family:inherit;cursor:pointer;text-align:center}'
         +'.stsel:disabled{opacity:.65;cursor:not-allowed}'
-        +'.tcbox{position:absolute;left:16%;top:26%;width:15%;height:26%;display:none;flex-direction:column;align-items:center;justify-content:flex-start;pointer-events:none}'
-        +'.tclbl{font-size:clamp(5px,1.4vw,9px);line-height:1.05;color:#dc2626;font-weight:700;text-align:center;pointer-events:none}'
+        +'.tcbox{position:absolute;left:16%;top:26%;width:15%;height:26%;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}'
         +'.tcin{pointer-events:auto;width:100%;flex:1;min-height:0;background:transparent;border:none;outline:none;text-align:center;font-weight:800;color:#dc2626;font-size:clamp(10px,4vw,26px);font-family:inherit;padding:0}'
         +'.tcin:disabled{cursor:not-allowed;-webkit-text-fill-color:#dc2626;opacity:1}';
     var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
@@ -44,7 +43,7 @@
             d.innerHTML='<p class="text-center font-bold text-slate-700 mb-2">'+name+'</p>'
                 +'<div style="position:relative">'
                 +'<img id="tg-img-'+id+'" src="'+IMG.prod+'" alt="'+name+'" class="w-full" style="filter:drop-shadow(0 5px 10px rgba(15,23,42,.18))">'
-                +'<div id="tc-'+id+'" class="tcbox"><div class="tclbl">temps de cycle</div>'
+                +'<div id="tc-'+id+'" class="tcbox">'
                 +'<input id="tcv-'+id+'" class="tcin" maxlength="2" inputmode="numeric" autocomplete="off" disabled></div>'
                 +'</div>'
                 +'<select id="tg-sw-'+id+'" class="stsel" disabled>'+opts+'</select>';
