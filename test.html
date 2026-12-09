@@ -237,10 +237,10 @@
                     <i class="fa-solid fa-lock"></i>
                     <span>Login</span>
                 </button>
-                <a href="test-status-parc.html" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3 py-2 rounded-xl shadow transition flex items-center gap-1.5 whitespace-nowrap">
+                <button id="status-parc-btn" type="button" onclick="toggleStatusParc()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3 py-2 rounded-xl shadow transition flex items-center gap-1.5 whitespace-nowrap">
                     <i class="fa-solid fa-gauge-high"></i>
                     <span>STATUS PARC</span>
-                </a>
+                </button>
             </div>
             <!-- Action Buttons (hidden at user request; autosave still active) -->
             <div class="flex flex-wrap items-center gap-2" style="display:none">
@@ -313,7 +313,7 @@
         </div>
     </section>
     <!-- Main Production Tracking Table Container -->
-    <main class="flex-1 max-w-[1600px] w-full mx-auto px-0.5 py-2 flex flex-col">
+    <main id="table-view" class="flex-1 max-w-[1600px] w-full mx-auto px-0.5 py-2 flex flex-col">
         <div id="capture-card" class="bg-white rounded-2xl shadow-md border border-slate-300 overflow-hidden flex-1 flex flex-col">
             <!-- Print Header Banner (Visible on screen & print) -->
             <div class="bg-[#0ea5e9] text-slate-950 font-extrabold text-center py-2.5 px-3 text-base sm:text-lg tracking-wider border-b-2 border-slate-700 flex items-center justify-start gap-2">
@@ -1667,5 +1667,6 @@ const TOTAL_HOURS = 16; // 8 hours x (G, D) = 16 rows
   chk(); setInterval(chk,30000);
 })();
 </script>
+<script src="parc.js"></script>
 </body>
-                </html>
+                    </html>
