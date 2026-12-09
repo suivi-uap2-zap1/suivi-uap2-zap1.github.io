@@ -7,7 +7,7 @@
     var STATES=[['prod','En Production'],['arret','Arr\u00eat'],['change','Changement de serie'],['noorder','Pas de order']];
     var IMG={prod:'3-machine1.png',arret:'4-machine2.png',change:'1-machine3.png',noorder:'2-machine4.png'};
     var CLR={prod:['#16a34a','#ffffff'],arret:['#dc2626','#ffffff'],change:['#facc15','#0f172a'],noorder:['#ffffff','#0f172a']};
-    var machines=FALLBACK.slice(), state={}, saving=false, visible=false;
+    var machines=FALLBACK.slice(), state={}, visible=false;
 
     var css='.stsel{width:100%;margin-top:8px;padding:8px 6px;border-radius:10px;border:2px solid #cbd5e1;font-weight:700;font-size:12px;font-family:inherit;cursor:pointer;text-align:center}'
         +'.stsel:disabled{opacity:.65;cursor:not-allowed}';
@@ -69,13 +69,13 @@
             }
         }catch(e){}
     }
-    async function save(){
-        if(saving)return;saving=true;
+    var saveT=null;
+    function save(){ if(saveT)clearTimeout(saveT); saveT=setTimeout(doSave,400); }
+    async function doSave(){
         try{
             var now=new Date().toISOString();
             await fetch(SB_URL+'/rest/v1/suivi_days',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({key:KEY,payload:Object.assign({updatedAt:now},state),updated_at:now})});
         }catch(e){}
-        saving=false;
     }
     async function loadMachines(){
         try{
