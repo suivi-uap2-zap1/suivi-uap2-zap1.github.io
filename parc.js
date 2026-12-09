@@ -13,8 +13,8 @@
     var css='#parc-grid img{aspect-ratio:1180/575;object-fit:contain}'
         +'.stsel{width:100%;margin-top:8px;padding:8px 6px;border-radius:10px;border:2px solid #cbd5e1;font-weight:700;font-size:12px;font-family:inherit;cursor:pointer;text-align:center}'
         +'.stsel:disabled{opacity:.65;cursor:not-allowed}'
-        +'.tcbox{position:absolute;left:16%;top:26%;width:15%;height:26%;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}'
-        +'.tcin{pointer-events:auto;width:100%;flex:1;min-height:0;background:transparent;border:none;outline:none;text-align:center;font-weight:800;color:#dc2626;font-size:clamp(10px,4vw,26px);font-family:inherit;padding:0}'
+        +'.tcbox{position:absolute;left:10.5%;top:13.5%;width:23%;height:43%;display:none;align-items:center;justify-content:center;pointer-events:none;container-type:size}'
+        +'.tcin{pointer-events:auto;width:100%;height:100%;background:transparent;border:none;outline:none;text-align:center;font-weight:800;color:#dc2626;font-size:clamp(12px,5vw,34px);font-size:42cqh;font-family:inherit;padding:0}'
         +'.tcin:disabled{cursor:not-allowed;-webkit-text-fill-color:#dc2626;opacity:1}';
     var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
