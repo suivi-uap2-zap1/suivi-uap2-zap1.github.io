@@ -6,7 +6,7 @@
     var KEY='status_parc_test';
     var FALLBACK=[['cpl4','CPL-4'],['cpl5','CPL-5'],['mmxdclefg','CARCASA-2'],['ref4','REF-4'],['ref5','REF-5'],['km1000','KM-1000'],['e800','E-800'],['rrc1','AMC-1'],['mmxdcl9qc','3K-2'],['mmxdcl50y','3K-1']];
     var STATES=[['prod','En Production'],['arret','Arr\u00eat'],['change','Changement de serie'],['noorder','Pas de order']];
-    var IMG={prod:'3-machine1.png',arret:'4-machine2.png',change:'1-machine3.png',noorder:'2-machine4.png'};
+    var IMG={prod:'7-3-machine1.png',arret:'8-4-machine2.png',change:'9-1-machine3.png',noorder:'10-2-machine4.png'};
     var CLR={prod:['#16a34a','#ffffff'],arret:['#dc2626','#ffffff'],change:['#facc15','#0f172a'],noorder:['#ffffff','#0f172a']};
     var machines=FALLBACK.slice(), state={}, tc={}, visible=false;
 
