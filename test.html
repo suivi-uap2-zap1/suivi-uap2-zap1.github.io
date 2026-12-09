@@ -228,16 +228,16 @@
                 </div>
             </div>
             <!-- Share button: image of the table -> phone share sheet -->
-            <div class="flex items-center gap-2">
-                <button id="share-btn" type="button" onclick="shareTableImage()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-xl shadow transition flex items-center gap-1.5 whitespace-nowrap">
+            <div class="flex items-center gap-2 w-full">
+                <button id="share-btn" type="button" onclick="shareTableImage()" class="flex-1 justify-center bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-xl shadow transition flex items-center gap-1.5 whitespace-nowrap">
                     <i class="fa-solid fa-share-nodes"></i>
                     <span>Partager</span>
                 </button>
-                <button id="login-btn" type="button" onclick="suiviLoginToggle()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3 py-2 rounded-xl shadow transition flex items-center gap-1.5 whitespace-nowrap">
+                <button id="login-btn" type="button" onclick="suiviLoginToggle()" class="flex-1 justify-center bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3 py-2 rounded-xl shadow transition flex items-center gap-1.5 whitespace-nowrap">
                     <i class="fa-solid fa-lock"></i>
                     <span>Login</span>
                 </button>
-                <button id="status-parc-btn" type="button" onclick="toggleStatusParc()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3 py-2 rounded-xl shadow transition flex items-center gap-1.5 whitespace-nowrap">
+                <button id="status-parc-btn" type="button" onclick="toggleStatusParc()" class="flex-1 justify-center bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3 py-2 rounded-xl shadow transition flex items-center gap-1.5 whitespace-nowrap">
                     <i class="fa-solid fa-gauge-high"></i>
                     <span>STATUS PARC</span>
                 </button>
@@ -1669,4 +1669,4 @@ const TOTAL_HOURS = 16; // 8 hours x (G, D) = 16 rows
 </script>
 <script src="parc.js"></script>
 </body>
-                    </html>
+                </html>
