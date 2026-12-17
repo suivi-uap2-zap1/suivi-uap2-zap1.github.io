@@ -217,6 +217,9 @@
                     <label for="date-picker" class="text-xs font-semibold text-slate-300 uppercase"><i class="fa-regular fa-calendar mr-1 text-sky-400"></i>Date:</label>
                     <input type="date" id="date-picker" class="bg-slate-900 text-white text-sm font-semibold px-3 py-1.5 rounded-lg border border-slate-600 focus:border-sky-400 outline-none">
                 </div>
+                <div id="login-person" style="display:none;align-items:center;gap:6px;background:#16a34a;color:#fff;font-weight:800;font-size:13px;padding:7px 12px;border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.25);white-space:nowrap">
+                    <i class="fa-solid fa-user-check" style="font-size:12px"></i><span></span>
+                </div>
                 <div class="flex items-center gap-2">
                     <label for="shift-selector" class="text-xs font-semibold text-slate-300 uppercase"><i class="fa-solid fa-users-gear mr-1 text-sky-400"></i>Équipe:</label>
                     <select id="shift-selector" class="bg-slate-900 text-white text-sm font-semibold px-3 py-1.5 rounded-lg border border-slate-600 focus:border-sky-400 outline-none">
@@ -968,7 +971,7 @@ const TOTAL_HOURS = 16; // 8 hours x (G, D) = 16 rows
             document.getElementById('display-shift-banner').textContent = `Équipe: ${currentShift}`;
             const SH = { Matin: '05:45-13:45', Soir: '13:45-21:45', Nuit: '21:45-05:45' };
             const di = document.getElementById('info-date'), si = document.getElementById('info-shift');
-            if (di) di.textContent = `Date: ${formatDateFR(currentDate)}`;
+            if (di) { di.textContent = `Date: ${formatDateFR(currentDate)}`; try { if (window.renderLoginName) window.renderLoginName(); } catch (e) {} }
             if (si) si.textContent = `Équipe ${currentShift}`;
             const sup = document.getElementById('supervisor-select');
             if (sup && !sup.dataset.bound) {
@@ -1578,6 +1581,23 @@ const TOTAL_HOURS = 16; // 8 hours x (G, D) = 16 rows
                 return !!last && last === code;
             }
             window.suiviAuthed = function () { try { return localStorage.getItem('suivi_auth') === '1'; } catch (e) { return false; } };
+            const SB_NAME = 'https://hiqfwfixvlsoryfxtitf.supabase.co/rest/v1/rpc/suivi_login_name';
+            async function serverName(code) {
+                try {
+                    const r = await fetch(SB_NAME, { method: 'POST', headers: { apikey: SB_LOGIN_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ code_in: code }) });
+                    if (!r.ok) return '';
+                    const v = await r.json();
+                    return typeof v === 'string' ? v : '';
+                } catch (e) { return ''; }
+            }
+            window.suiviName = function () { try { return localStorage.getItem('suivi_auth_name') || ''; } catch (e) { return ''; } };
+            window.renderLoginName = function () {
+                const nm = window.suiviAuthed() ? window.suiviName() : '';
+                const chip = document.getElementById('login-person');
+                if (chip) { chip.style.display = nm ? 'flex' : 'none'; const sp = chip.querySelector('span'); if (sp) sp.textContent = nm; }
+                const di = document.getElementById('info-date');
+                if (di) di.innerHTML = 'Date: ' + formatDateFR(currentDate) + (nm ? '<span style="background:#16a34a;color:#fff;border-radius:5px;padding:1px 7px;margin-left:8px;letter-spacing:0;white-space:nowrap;font-size:11px">' + nm.replace(/</g, '&lt;') + '</span>' : '');
+            };
             window.suiviRecheckAuth = async function () {
                 if (!window.suiviAuthed()) return;
                 let c = ''; try { c = localStorage.getItem('suivi_auth_code') || ''; } catch (e) {}
@@ -1587,7 +1607,7 @@ const TOTAL_HOURS = 16; // 8 hours x (G, D) = 16 rows
             };
             window.suiviLoginToggle = async function () {
                 if (window.suiviAuthed()) {
-                    try { localStorage.removeItem('suivi_auth'); localStorage.removeItem('suivi_auth_code'); } catch (e) {}
+                    try { localStorage.removeItem('suivi_auth'); localStorage.removeItem('suivi_auth_code'); localStorage.removeItem('suivi_auth_name'); } catch (e) {}
                     try { showToast('Déconnecté : lecture seule', 'info'); } catch (e) {}
                 } else {
                     const c0 = prompt('Code de connexion :');
@@ -1595,11 +1615,22 @@ const TOTAL_HOURS = 16; // 8 hours x (G, D) = 16 rows
                     const c = String(c0).trim();
                     if (!(await codeValid(c))) { try { showToast('Code incorrect', 'error'); } catch (e) { alert('Code incorrect'); } return; }
                     try { localStorage.setItem('suivi_auth', '1'); localStorage.setItem('suivi_auth_code', c); } catch (e) {}
-                    try { showToast('Connecté : modification autorisée', 'success'); } catch (e) {}
+                    try { const nm = await serverName(c); localStorage.setItem('suivi_auth_name', nm || ''); } catch (e) {}
+                    try { const nm2 = window.suiviName(); showToast(nm2 ? ('Connecté : ' + nm2) : 'Connecté : modification autorisée', 'success'); } catch (e) {}
                 }
                 applyLock();
             };
             setTimeout(() => { window.suiviRecheckAuth(); }, 2500);
+            setTimeout(async () => {
+                try {
+                    if (!window.suiviAuthed()) return;
+                    if (window.suiviName()) return;
+                    const c = localStorage.getItem('suivi_auth_code') || '';
+                    if (!c) return;
+                    const nm = await serverName(c);
+                    if (nm) { localStorage.setItem('suivi_auth_name', nm); window.renderLoginName(); }
+                } catch (e) {}
+            }, 3000);
             setInterval(() => { window.suiviRecheckAuth(); }, 60000);
             document.addEventListener('visibilitychange', () => { if (!document.hidden) window.suiviRecheckAuth(); });
             window.sheetIsLocked = function () { return !window.suiviAuthed() || status(currentDate, currentShift) !== 'live'; };
@@ -1624,6 +1655,7 @@ const TOTAL_HOURS = 16; // 8 hours x (G, D) = 16 rows
                 }
                 document.querySelectorAll('input[data-type], #machine-name-input').forEach(i => { if (locked) i.setAttribute('readonly', 'readonly'); else if (i.getAttribute('readonly') === 'readonly') i.removeAttribute('readonly'); });
                 ['supervisor-select'].forEach(id => { const e = document.getElementById(id); if (e) e.disabled = locked; });
+                try { if (window.renderLoginName) window.renderLoginName(); } catch (e) {}
             };
             const guard = (name, quiet) => {
                 const f = window[name]; if (typeof f !== 'function') return;

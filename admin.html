@@ -91,6 +91,7 @@ textarea.ta{font:inherit;font-size:15px;padding:10px;border:1.5px solid #cbd5e1;
 #gate input{background:#111b2e;border:1px solid #334155;color:#fff;text-align:center;font-size:16px;padding:12px;border-radius:12px;margin-bottom:12px}
 #gate #g-go{background:#22c55e;color:#052e16;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:800;width:100%}
 #gate .err{color:#fca5a5;text-align:center}
+#codes-list .row input.nm{flex:1 1 0;min-width:0}#codes-list .row input.cd{flex:0 0 92px;text-align:center;letter-spacing:1px;font-weight:800;padding-left:6px;padding-right:6px}#s-codes .row input#pname-new{flex:1 1 0;min-width:0}#s-codes .row input#code-new{flex:0 0 100px;text-align:center;font-weight:800}
 </style>
 </head>
 <body>
@@ -130,7 +131,7 @@ textarea.ta{font:inherit;font-size:15px;padding:10px;border:1.5px solid #cbd5e1;
 
 <section id="s-codes"><h2>Codes de connexion</h2><div class="body">
   <div id="codes-list"><div class="hint">Chargement...</div></div>
-  <div class="row"><input type="text" id="code-new" placeholder="Nouveau code (4 caractères ou plus)" maxlength="32" autocomplete="off"><button class="ok" id="code-add">Ajouter</button></div>
+  <div class="row"><input type="text" id="pname-new" placeholder="Nom et prénom" maxlength="40" autocomplete="off"><input type="text" id="code-new" placeholder="Nouveau code" maxlength="32" autocomplete="off"><button class="ok" id="code-add">Ajouter</button></div>
   <div class="hint">Ces codes servent au bouton Login du site (modifier le tableau). Ils sont gardés sur le serveur et ne sont pas visibles dans la page. Au moins un code est obligatoire. Les téléphones déjà connectés sont déconnectés au prochain rafraîchissement.</div>
 </div></section>
 
@@ -282,12 +283,12 @@ $('reset-all').onclick=function(){if(confirm('Remettre superviseurs, machines et
 
 var CODES=null;
 function renderCodes(){var el=$('codes-list');if(CODES===null){el.innerHTML='<div class="hint">Impossible de charger les codes (SQL pas encore installé ou pas de réseau).</div>';return}
-  var h='';CODES.forEach(function(c,i){h+='<div class="row"><input type="text" value="'+esc(c)+'" data-ci="'+i+'" maxlength="32"><button class="ok sq" data-cs="'+i+'">✓</button><button class="del" data-cd="'+i+'">✕</button></div>'});el.innerHTML=h;
-  el.querySelectorAll('[data-cs]').forEach(function(b){b.onclick=function(){var i=+b.dataset.cs,v=el.querySelector('input[data-ci="'+i+'"]').value.trim();if(v.length<4){toast('4 caractères minimum');return}if(CODES.indexOf(v)>=0&&CODES[i]!==v){toast('Code déjà existant');return}var n=CODES.slice();n[i]=v;saveCodes(n,'Code modifié')}});
-  el.querySelectorAll('[data-cd]').forEach(function(b){b.onclick=function(){if(CODES.length<2){toast('Il faut au moins un code');return}if(!confirm('Supprimer ce code ?'))return;var n=CODES.slice();n.splice(+b.dataset.cd,1);saveCodes(n,'Code supprimé')}})}
-function saveCodes(n,msg){rpc('suivi_set_codes',{pin:PIN,codes:n}).then(function(ok){if(ok){CODES=n;renderCodes();toast(msg)}else toast('Refusé (code admin ou liste invalide)')},function(){toast('Pas de réseau')})}
-function loadCodes(){rpc('suivi_get_codes',{pin:PIN}).then(function(r){CODES=Array.isArray(r)?r:null;renderCodes()},function(){CODES=null;renderCodes()})}
-$('code-add').onclick=function(){var v=$('code-new').value.trim();if(CODES===null){toast('Codes non chargés');return}if(v.length<4){toast('4 caractères minimum');return}if(CODES.indexOf(v)>=0){toast('Code déjà existant');return}saveCodes(CODES.concat([v]),'Code ajouté');$('code-new').value=''};
+  var h='';CODES.forEach(function(p,i){h+='<div class="row"><input class="nm" type="text" value="'+esc(p.name||'')+'" data-ni="'+i+'" placeholder="Nom" maxlength="40"><input class="cd" type="text" value="'+esc(p.code)+'" data-ci="'+i+'" maxlength="32"><button class="ok sq" data-cs="'+i+'">✓</button><button class="del" data-cd="'+i+'">✕</button></div>'});el.innerHTML=h;
+  el.querySelectorAll('[data-cs]').forEach(function(b){b.onclick=function(){var i=+b.dataset.cs;var v=el.querySelector('input[data-ci="'+i+'"]').value.trim();var nm=el.querySelector('input[data-ni="'+i+'"]').value.trim();if(v.length<4){toast('4 caractères minimum');return}if(CODES.some(function(p,j){return p.code===v&&j!==i})){toast('Code déjà existant');return}var n=CODES.map(function(p,j){return {name:p.name,code:p.code}});n[i]={name:nm,code:v};saveCodes(n,'Personne modifiée')}});
+  el.querySelectorAll('[data-cd]').forEach(function(b){b.onclick=function(){if(CODES.length<2){toast('Il faut au moins une personne');return}var i=+b.dataset.cd;if(!confirm('Supprimer '+(CODES[i].name||CODES[i].code)+' ?'))return;var n=CODES.slice();n.splice(i,1);saveCodes(n,'Personne supprimée')}})}
+function saveCodes(n,msg){rpc('suivi_set_people',{pin:PIN,people:n}).then(function(ok){if(ok){CODES=n;renderCodes();toast(msg)}else toast('Refusé (code admin ou liste invalide)')},function(){toast('Pas de réseau')})}
+function loadCodes(){rpc('suivi_get_people',{pin:PIN}).then(function(r){CODES=Array.isArray(r)?r.map(function(p){return {name:p.name||'',code:p.code}}):null;renderCodes()},function(){CODES=null;renderCodes()})}
+$('code-add').onclick=function(){var v=$('code-new').value.trim();var nm=($('pname-new').value||'').trim();if(CODES===null){toast('Codes non chargés');return}if(v.length<4){toast('4 caractères minimum');return}if(CODES.some(function(p){return p.code===v})){toast('Code déjà existant');return}saveCodes(CODES.concat([{name:nm,code:v}]),'Personne ajoutée');$('code-new').value='';$('pname-new').value=''};
 var SH_DEF="Salam, voici le rapport de fin de shift:\n\n\u2013     Machine: {machine}\n\n- Pi\u00e8ces OK : {ok}\n- qualit\u00e9 OK:  {qok}\n\n- Pi\u00e8ces KO : {ko}\n- qualit\u00e9 KO: {qko}";
 function shVals(t){return t.replace(/\{machine\}/g,'*CPL-4*').replace(/\{ok\}/g,'*1234*').replace(/\{qok\}/g,'*98.5%*').replace(/\{ko\}/g,'*19*').replace(/\{qko\}/g,'*1.5%*')}
 function renderShare(){var t=(typeof S.shareMsg==='string'&&S.shareMsg)?S.shareMsg:SH_DEF;$('sh-text').value=t;$('sh-prev').textContent=shVals(t)}
