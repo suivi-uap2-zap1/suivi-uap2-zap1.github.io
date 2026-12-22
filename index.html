@@ -522,14 +522,14 @@ const TOTAL_HOURS = 16; // 8 hours x (G, D) = 16 rows
         }
         function sheetDateStr(now) {
             const w = wallMinutes(now);
-            return new Date(w.wall - (w.m < 345 ? 86400000 : 0)).toISOString().slice(0, 10);
+            return new Date(w.wall + (w.m >= 1305 ? 86400000 : 0)).toISOString().slice(0, 10);
         }
         function shiftWindow(dateStr, shift) {
             const base = Date.parse(dateStr + 'T00:00:00Z');
             const M = 60000;
             if (shift === 'Matin') return [base + 345 * M, base + 825 * M];
             if (shift === 'Soir') return [base + 825 * M, base + 1305 * M];
-            return [base + 1305 * M, base + (1440 + 345) * M];
+            return [base - 1440 * M + 1305 * M, base + 345 * M];
         }
         let lastAutoShift = null;
         let lastAutoKey = null;
